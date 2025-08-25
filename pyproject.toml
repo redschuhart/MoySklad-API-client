@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "moysklad-api-client"
+version = "0.1.0"
+description = "Lightweight MoySklad API client built on httpx with retries"
+authors = []
+readme = "README.md"
+license = "Apache-2.0"
+packages = [{ include = "moysklad_api_client" }]
+keywords = ["moysklad"]
+
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+]
+
+[tool.poetry.dependencies]
+python = ">=3.9,<4.0"
+httpx = "^0.28.1"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
