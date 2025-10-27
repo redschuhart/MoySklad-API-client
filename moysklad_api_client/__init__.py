@@ -1,7 +1,7 @@
 from . import errors
 from .msurlbuilder import URLbuilder, MSObject
 from .retry import retry
-from msparser import BaseEntityParser
+from .msparser import BaseEntityParser
 __all__ = [
     "URLbuilder",
     "MSObject",
