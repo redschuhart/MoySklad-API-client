@@ -40,7 +40,7 @@ def retry(coro):
                         )
                 else:
                     raise BadResponse(
-                        f"BadResponse occurred status_code"
+                        f"{result.json()}"
                         , status_code)   
             except (asyncio.TimeoutError, ConnectTimeout, ConnectError, ServerError) as e:
                 delay = min(2 ** (attempt-1), 30) + uniform(0,1)
