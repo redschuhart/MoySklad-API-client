@@ -1,6 +1,6 @@
 import asyncio
 from functools import wraps
-from .errors.errs import BadResponse, AttemptLimit, ServerError
+from ..errors.errs import BadResponse, AttemptLimit, ServerError
 from random import uniform
 from httpx import ConnectTimeout, ConnectError
 

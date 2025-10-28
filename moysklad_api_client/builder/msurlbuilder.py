@@ -1,6 +1,6 @@
 from __future__ import annotations
 from .objects_enum import MSObject
-from .errors.errs import SingleParamError, ExpandDephError, SingleTargetError, SingleIdError
+from ..errors.errs import SingleParamError, ExpandDephError, SingleTargetError, SingleIdError
 from urllib.parse import quote
 
 

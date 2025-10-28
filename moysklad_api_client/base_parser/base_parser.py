@@ -1,10 +1,11 @@
 from functools import cached_property
+from typing import Any
 
 class BaseParser:
     def __init__(self, data: dict):
         self._data = data
 
-    def _get(self, *keys, safe=True):
+    def _get(self, *keys, safe=True)->Any:
         curr = self._data
         for key in keys:
             try:
@@ -15,15 +16,15 @@ class BaseParser:
                 raise KeyError(f"Response does not contain required field '{key}'")
         return curr
 
-    def safe_get(self, *keys):
+    def safe_get(self, *keys)->Any:
         return self._get(*keys, safe=True)
 
-    def get_required(self, *keys):
+    def get_required(self, *keys)->Any:
         return self._get(*keys, safe=False)
     
 
     @cached_property
-    def data(self):
+    def data(self)->dict:
         return self._data
     
     
