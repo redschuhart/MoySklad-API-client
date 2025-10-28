@@ -4,7 +4,30 @@ from .errors.errs import SingleParamError, ExpandDephError, SingleTargetError, S
 from urllib.parse import quote
 
 
-class _URLExpression:
+
+class _OrderExpression:
+    """
+    Helper class for building order param 
+    """
+    def __init__(
+            self, 
+            builder: URLbuilder,
+            field: str):
+        
+        self.__builder = builder
+        self.__field = field
+
+    def __add(self, value: str):
+        self.__builder.set_param('order', value=value)
+        return self.__builder
+    
+    @property
+    def asc(self):return self.__add(f'{self.__field},asc')
+
+    @property
+    def desc(self): return self.__add(f'{self.__field},desc')    
+
+class _FilterExpression:
     """
     Helper class for building filter expressions in URL.
     """
@@ -69,6 +92,7 @@ class URLbuilder:
 
     
     def _set_target(self, target: MSObject)->URLbuilder:
+        """Inner method to set target object"""
         if(self.__target):
             raise SingleTargetError(f"Can be only one type of target!")
         if isinstance(target, MSObject):
@@ -97,7 +121,7 @@ class URLbuilder:
             value: str,
             sep: str,
             sign: str)->URLbuilder:
-        
+        """Inner method for filter option"""
         if self.get_param(key):
             self.add_param(key, f"{sep}{subkey}{sign}{value}") 
         else:
@@ -112,9 +136,9 @@ class URLbuilder:
         self.set_param(key, value)
         return self
 
-    def filter(self, field: str)->_URLExpression:
+    def filter(self, field: str)->_FilterExpression:
         """Start building filter expression. filter(field_name).eq(field_value)"""
-        return _URLExpression(
+        return _FilterExpression(
             builder=self,
             key='filter',
             field=field,
@@ -131,7 +155,7 @@ class URLbuilder:
                 raise ExpandDephError(
                 f'Expand depth can be <= 3 {field} depth {depth}')
             if self.get_param('expand'):
-                self.add_param(key='expand', value=f';{field}')
+                self.add_param(key='expand', value=f',{field}')
             elif not self.get_param('expand'):
                 self.set_param(key='expand', value=f"{field}")
         return self
@@ -147,19 +171,26 @@ class URLbuilder:
         )
         return self
     
+    def order(self, field: str)->_OrderExpression:
+        """Add order option retrutns _OrderExpression with property asc or desc"""
+        """Can be only one order option, Only the last value set is taken into params"""
+        return _OrderExpression(self, field)
 
+    def fields(self, value: str)->URLbuilder:
+        """Add fields option (there can only be one field)
+        Only the last value set is taken into params"""
+        return self.set_param('fields', value)
+        
     def limit(self, value: int)->URLbuilder:
-        """Set result limit. Limit must be set if expand used, expand max limit = 100"""
-        self.set_param('limit', value)
-        return self
+        """Set result limit.
+        Limit must be set if expand used, expand max limit = 100"""
+        return self.set_param('limit', value)
+        
     
     def offset(self, value: int)->URLbuilder:
         """Set pagination offset"""
-        self.set_param('offset', value)
-        return self
-    
-
-    
+        return self.set_param('offset', value)
+        
     def get_param(self, key: str)->str:
         """Get specific param"""
         return self.__request_params.get(str(key))
@@ -192,7 +223,6 @@ class URLbuilder:
     @property
     def url(self)->str:
         """Return <base_url>/<document_type>/<document_id>"""
-
         return (
             f"{self.__base_url}"
             f"{f'/{self.__target}' if self.__target else ''}"
